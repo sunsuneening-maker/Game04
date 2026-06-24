@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมบวกเลขเก็บดาว - ผจญภัยคณิตศาสตร์อวกาศแสนน่ารัก</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- ใช้ฟอนต์ Kanit และ Fredoka One เพื่อความรู้สึกสนุกสนาน กลมมน เหมาะกับเด็ก -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body {
+            font-family: 'Kanit', 'Fredoka', sans-serif;
+            background-color: #0b082e;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(236, 72, 153, 0.25) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.3) 0%, transparent 45%);
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .neon-border-pink {
+            box-shadow: 0 0 15px rgba(244, 114, 182, 0.6), inset 0 0 10px rgba(244, 114, 182, 0.2);
+        }
+        .neon-border-purple {
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.5), inset 0 0 10px rgba(167, 139, 250, 0.2);
+        }
+        .neon-text-pink {
+            text-shadow: 0 0 8px rgba(244, 114, 182, 0.8), 0 0 15px rgba(244, 114, 182, 0.4);
+        }
+        .neon-text-yellow {
+            text-shadow: 0 0 12px rgba(253, 224, 71, 0.9), 0 0 20px rgba(234, 179, 8, 0.5);
+        }
+        @keyframes softFloat {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .floating-element {
+            animation: softFloat 5s ease-in-out infinite;
+        }
+        /* ปุ่มแบบเยลลี่ 3 มิติ กดแล้วเด้งน่ารัก */
+        .btn-bubbly {
+            transform: translateY(0px);
+            transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+        }
+        .btn-bubbly:active {
+            transform: translateY(6px);
+            filter: brightness(1.1);
+        }
+        /* Custom scrollbar สำหรับร้านค้า */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ec4899;
+            border-radius: 99px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col items-center justify-between p-3 md:p-6 overflow-x-hidden relative">
+
+    <!-- ฉากตกแต่งกลุ่มดาวระยิบระยับในแบล็กกราวด์ -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0 opacity-50">
+        <div class="absolute top-10 left-10 w-3 h-3 bg-white rounded-full animate-ping" style="animation-duration: 2.5s;"></div>
+        <div class="absolute top-1/4 right-20 w-2 h-2 bg-yellow-300 rounded-full animate-ping" style="animation-duration: 3.5s;"></div>
+        <div class="absolute bottom-1/3 left-12 w-4 h-4 bg-pink-400 rounded-full animate-ping" style="animation-duration: 4s;"></div>
+        <div class="absolute top-2/3 right-1/4 w-3 h-3 bg-cyan-300 rounded-full animate-ping" style="animation-duration: 5s;"></div>
+    </div>
+
+    <!-- ส่วนหัวของเกม -->
+    <header class="w-full max-w-4xl flex items-center justify-between z-10 px-4 py-3 bg-indigo-950/40 backdrop-blur-lg border border-purple-500/30 rounded-2xl mb-4 shadow-lg">
+        <div class="flex items-center space-x-3">
+            <span class="text-3xl animate-bounce" style="animation-duration: 2s;">🚀</span>
+            <div>
+                <h1 class="font-extrabold text-base md:text-xl bg-clip-text text-transparent bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 font-fredoka tracking-wider">เกมบวกเลขเก็บดาว</h1>
+                <p class="text-[9px] md:text-xs text-indigo-300">เรียนรู้อย่างสนุกสนานฉบับผู้พิทักษ์อวกาศ</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-2">
+            <!-- ปุ่มควบคุมเสียง -->
+            <button id="audio-toggle-btn" onclick="toggleSound()" class="bg-indigo-900/60 hover:bg-indigo-800 border-2 border-pink-500/50 p-2 rounded-xl text-lg flex items-center justify-center transition-all w-11 h-11 shadow-md btn-bubbly">
+                🔊
+            </button>
+            
+            <!-- ปุ่มเปิดร้านค้าระหว่างเล่น -->
+            <button id="quick-shop-btn" onclick="openShop()" class="hidden bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-400 hover:to-purple-400 text-white px-4 py-2 rounded-xl font-bold text-xs md:text-sm shadow-[0_0_15px_rgba(236,72,153,0.4)] flex items-center space-x-1.5 transition-all btn-bubbly border-b-4 border-purple-700">
+                <span>🎒 ร้านค้าหมวก</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- พื้นที่แสดงผลเกมหลัก -->
+    <main class="w-full max-w-4xl flex-grow flex flex-col items-center justify-center z-10 relative">
+        
+        <!-- หน้าจอที่ 1: หน้าเริ่มเกม (START SCREEN) -->
+        <div id="start-screen" class="w-full bg-slate-900/85 backdrop-blur-xl border-2 border-purple-500/40 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col items-center space-y-6 max-w-lg transition-all duration-300 neon-border-purple">
+            <div class="text-center floating-element">
+                <div class="relative inline-block mb-3">
+                    <span class="text-7xl block">👨‍🚀</span>
+                    <span class="text-4xl absolute -top-2 -right-4 animate-spin" style="animation-duration: 8s;">⭐</span>
+                    <span class="text-3xl absolute -bottom-1 -left-4 animate-bounce">👾</span>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-400 to-purple-300 neon-text-pink py-1">ผจญภัยอวกาศแสนสนุก!</h2>
+                <p class="text-pink-200 mt-1 text-xs md:text-sm">พานักบินและสัตว์เลี้ยงอวกาศบวกเลขเก็บดวงดาวแสนหวานกันเถอะ!</p>
+            </div>
+
+            <!-- กล่องแนะนำวิธีการเล่นแบบน่ารักเข้าใจง่าย -->
+            <div class="w-full bg-indigo-950/60 border border-pink-500/20 p-4 rounded-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-16 h-16 bg-pink-500/5 rounded-full blur-xl"></div>
+                <h3 class="font-extrabold text-yellow-300 mb-2 text-sm flex items-center">
+                    <span class="mr-1.5 text-lg">📖</span> วิธีการเล่นแสนง่ายของเล่นคณิตศาสตร์:
+                </h3>
+                <ul class="text-xs text-indigo-100/90 space-y-2 list-none text-left">
+                    <li class="flex items-start"><span class="text-pink-400 mr-1.5">🧁</span> กรอกชื่อเล่นแสนน่ารักของคุณ แล้วกดปุ่มเริ่มออกเดินทาง</li>
+                    <li class="flex items-start"><span class="text-pink-400 mr-1.5">🧁</span> ตอบโจทย์การบวกเลข 10 ข้อ ไต่ระดับความท้าทายจากง่ายไปยาก</li>
+                    <li class="flex items-start"><span class="text-pink-400 mr-1.5">🧁</span> เมื่อตอบถูก ตัวละครและสัตว์เลี้ยงสไลม์จะกระโดดข้ามเกาะดวงดาวอย่างสวยงาม!</li>
+                    <li class="flex items-start"><span class="text-pink-400 mr-1.5">🧁</span> นำดวงดาว ⭐ ที่สะสมได้ไปซื้อหมวกน่ารักๆ ตกแต่งตัวละครได้ในร้านค้า</li>
+                </ul>
+            </div>
+
+            <!-- ช่องป้อนชื่อเล่นพร้อมป้ายกำกับ -->
+            <div class="w-full space-y-2">
+                <label for="nickname-input" class="block text-xs font-extrabold text-pink-300 text-left uppercase tracking-wider">ใส่ชื่อเล่นของนักคำนวณอวกาศ:</label>
+                <input type="text" id="nickname-input" maxlength="12" placeholder="ชื่อเล่นของคุณ... 🌟" 
+                    class="w-full bg-slate-950/90 border-2 border-indigo-500/40 hover:border-pink-500/50 focus:border-yellow-400 focus:ring-0 rounded-2xl px-4 py-3 text-lg text-center text-yellow-300 font-extrabold placeholder-indigo-300/30 transition-all tracking-wide outline-none">
+                <!-- ข้อความเตือนกรณีลืมพิมพ์ชื่อ -->
+                <p id="name-warning" class="hidden text-xs text-rose-400 font-bold text-center">กรุณากรอกชื่อเล่นของคุณก่อนออกเดินทางนะคนเก่ง! ❤️</p>
+            </div>
+
+            <!-- ปุ่มเริ่มเล่นเกม -->
+            <button onclick="startGame()" class="w-full py-4 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 font-extrabold text-xl rounded-2xl shadow-[0_4px_20px_rgba(52,211,153,0.4)] hover:shadow-[0_4px_25px_rgba(52,211,153,0.6)] btn-bubbly transition-all border-b-8 border-emerald-700">
+                พร้อมแล้ว ไปลุยกันเลย! ✨🚀
+            </button>
+        </div>
+
+        <!-- หน้าจอที่ 2: หน้าจอเล่นเกมหลัก (GAMEPLAY SCREEN) -->
+        <div id="game-screen" class="hidden w-full flex flex-col md:flex-row gap-6 items-stretch">
+            
+            <!-- แผงฝั่งซ้าย: แอนิเมชันและโจทย์คณิตศาสตร์ -->
+            <div class="flex-grow bg-slate-900/85 border-2 border-purple-500/30 rounded-3xl p-4 md:p-6 shadow-2xl flex flex-col justify-between neon-border-purple relative">
+                
+                <!-- แถบระบุข้อมูลความคืบหน้าด้านบน -->
+                <div class="w-full mb-3 flex items-center justify-between text-xs font-extrabold">
+                    <div class="flex items-center space-x-2 bg-indigo-950/80 px-3 py-1.5 rounded-full border border-pink-500/20">
+                        <span class="text-pink-400">👋</span>
+                        <span id="player-display-name" class="text-yellow-300 font-black">ผู้เล่น</span>
+                    </div>
+                    <div class="bg-indigo-950/80 px-3 py-1.5 rounded-full border border-pink-500/20 text-indigo-200">
+                        ด่านดวงดาว <span id="current-question-num" class="text-pink-400 font-black text-base">1</span> / 10
+                    </div>
+                </div>
+
+                <!-- แถบแสดงพลังงานระดับด่าน (Progress Bar) -->
+                <div class="w-full bg-slate-950 h-4 rounded-full overflow-hidden mb-4 p-0.5 border border-purple-950/60 shadow-inner">
+                    <div id="game-progress" class="bg-gradient-to-r from-cyan-400 via-pink-400 to-yellow-300 h-full rounded-full transition-all duration-500" style="width: 10%;"></div>
+                </div>
+
+                <!-- ผืนผ้าใบวาดตัวละคร (HTML5 Game Canvas) -->
+                <div class="relative w-full aspect-[2/1] min-h-[180px] bg-slate-950 rounded-2xl overflow-hidden border-2 border-purple-500/20 mb-4 shadow-[inset_0_4px_20px_rgba(0,0,0,0.8)]">
+                    <canvas id="game-canvas" class="w-full h-full block"></canvas>
+                    
+                    <!-- แผ่นแจ้งเตือนรับดาวเด้งขึ้นมาแบบน่ารัก -->
+                    <div id="correct-star-indicator" class="hidden absolute top-4 left-1/2 transform -translate-x-1/2 bg-emerald-400/95 text-slate-950 font-black px-4 py-2 rounded-full text-xs md:text-sm shadow-xl animate-bounce flex items-center gap-1.5 border border-emerald-300">
+                        ⭐ ยอดเยี่ยม! รับดาวสะสมกระโดดข้ามสำเร็จ! 🎉
+                    </div>
+                    <div id="incorrect-star-indicator" class="hidden absolute top-4 left-1/2 transform -translate-x-1/2 bg-rose-500/95 text-white font-black px-4 py-2 rounded-full text-xs md:text-sm shadow-xl animate-bounce flex items-center gap-1.5 border border-rose-300">
+                        ☄️ ดาวหลุดมือไปแล้ว! เดี๋ยวพยายามใหม่นะคนเก่ง!
+                    </div>
+                </div>
+
+                <!-- กล่องคำถามเรืองแสงรูปทรงก้อนเมฆอวกาศ -->
+                <div id="question-box" class="text-center bg-indigo-950/60 border border-purple-500/30 rounded-2xl p-4 md:p-6 mb-5 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-12 h-12 bg-pink-500/10 rounded-full blur-lg"></div>
+                    <p class="text-[10px] md:text-xs text-pink-300 font-extrabold tracking-widest uppercase">คำนวณรวดเร็วสไตล์นักบินน้อย</p>
+                    <h3 id="question-text" class="text-4xl md:text-6xl font-black mt-1 bg-gradient-to-r from-yellow-300 via-yellow-200 to-cyan-300 text-transparent bg-clip-text tracking-wide font-fredoka neon-text-yellow">3 + 4 = ?</h3>
+                </div>
+
+                <!-- ตารางปุ่มตัวเลือกตอบคำถามขนาดใหญ่กดง่ายบนโทรศัพท์ -->
+                <div id="options-container" class="grid grid-cols-2 gap-3 md:gap-4">
+                    <!-- ปุ่มตัวเลือกจะถูกแทรกแบบไดนามิกโดย JavaScript -->
+                </div>
+
+            </div>
+
+            <!-- แผงฝั่งขวา: รายงานคะแนนและคำอธิบายคณิตศาสตร์ -->
+            <div class="w-full md:w-80 flex flex-col gap-4 shrink-0">
+                
+                <!-- กล่องยอดรวมดวงดาว (Score Board Card) -->
+                <div class="bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 border-2 border-pink-500/30 rounded-3xl p-5 text-center flex flex-col justify-center shadow-2xl relative overflow-hidden">
+                    <!-- ลายน้ำอวกาศน่ารัก -->
+                    <div class="absolute -top-6 -left-6 w-16 h-16 bg-pink-500/10 rounded-full blur-xl"></div>
+                    <div class="absolute -bottom-6 -right-6 w-20 h-20 bg-cyan-500/15 rounded-full blur-xl"></div>
+                    
+                    <span class="text-pink-300 font-extrabold text-xs tracking-wider uppercase">กระเป๋าสะสมดวงดาว</span>
+                    <div class="flex items-center justify-center space-x-2 my-2">
+                        <span class="text-4xl animate-bounce" style="animation-duration: 2.5s">⭐</span>
+                        <span id="star-count" class="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-amber-400 font-fredoka neon-text-yellow">0</span>
+                    </div>
+                    <p class="text-[10px] md:text-xs text-indigo-200">ตอบถูกเก็บสะสมเพื่อซื้อหมวกแฟนตาซีมาใส่ให้ตัวละครและสไลม์กันเลย!</p>
+                </div>
+
+                <!-- กล่องแสดงคำอธิบายและแนวคิดวิเคราะห์เลข (Pedagogical Feedback Panel) -->
+                <div id="feedback-panel" class="flex-grow bg-slate-900/90 border-2 border-purple-500/30 rounded-3xl p-5 flex flex-col justify-between shadow-2xl min-h-[220px]">
+                    <div class="flex flex-col h-full justify-center text-center space-y-3">
+                        <div id="feedback-icon" class="text-5xl animate-bounce" style="animation-duration: 3s">🛸</div>
+                        <h4 id="feedback-title" class="text-lg font-extrabold text-pink-300">ยินดีต้อนรับสู่จักรวาลดวงดาว</h4>
+                        <div id="feedback-content" class="text-xs md:text-sm text-indigo-100/90 leading-relaxed bg-indigo-950/50 p-4 rounded-xl border border-purple-900/30 text-left">
+                            พร้อมหรือยังคนเก่ง? กดเลือกตอบตัวเลขที่ถูกต้องด้านล่าง เพื่อส่งพลังให้นักบินอวกาศและน้องสไลม์กระโดดข้ามห้วงดวงดาวอันสวยงามกันนะ!
+                        </div>
+                    </div>
+                    
+                    <!-- ปุ่มสำหรับข้ามไปทำข้อถัดไปหลังจากได้รับคำอธิบายเชิงคณิตศาสตร์แล้ว -->
+                    <button id="next-question-btn" onclick="goToNextQuestion()" class="hidden w-full mt-4 py-3 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white font-extrabold rounded-2xl shadow-lg hover:shadow-pink-500/20 transition-all text-xs md:text-sm btn-bubbly border-b-4 border-purple-700">
+                        ด่านถัดไปกันเลยคนเก่ง! ➔
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- หน้าจอที่ 3: ร้านค้าเมืองเรขาคณิต (SHOP OVERLAY MODAL) -->
+        <div id="shop-overlay" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
+            <div class="w-full max-w-lg bg-slate-900 border-2 border-pink-500/40 rounded-3xl p-6 shadow-2xl relative overflow-hidden max-h-[90vh] flex flex-col neon-border-pink">
+                
+                <!-- ปุ่มกากบาทปิดร้านค้า -->
+                <div class="absolute top-0 right-0 p-4">
+                    <button onclick="closeShop()" class="text-pink-400 hover:text-white text-3xl font-bold bg-slate-800 hover:bg-slate-700 w-11 h-11 rounded-full flex items-center justify-center transition-all btn-bubbly border border-pink-500/20">&times;</button>
+                </div>
+                
+                <div class="text-center mb-4">
+                    <span class="text-5xl animate-bounce inline-block" style="animation-duration: 2s">🛸🛍️</span>
+                    <h3 class="text-2xl md:text-3xl font-black text-yellow-300 neon-text-yellow mt-1 font-fredoka">ร้านค้าเมืองเรขาคณิต</h3>
+                    <p class="text-indigo-200 text-xs mt-1">แลกเปลี่ยนดวงดาวสะสมเป็นหมวกแฟนตาซีตกแต่งตัวละครสุดพรีเมียม!</p>
+                    <div class="inline-flex items-center space-x-1.5 bg-slate-950/90 border-2 border-pink-500/30 px-4 py-1.5 rounded-full mt-3">
+                        <span class="text-xs text-indigo-300 font-bold">ดาวของคุณตอนนี้:</span>
+                        <span class="text-yellow-300 font-black text-lg" id="shop-stars">0</span>
+                        <span>⭐</span>
+                    </div>
+                </div>
+
+                <!-- รายการแสดงสินค้าหมวกในร้านค้า -->
+                <div id="shop-items-list" class="flex-grow overflow-y-auto space-y-3.5 pr-1.5 mb-2">
+                    <!-- บล็อกสินค้าหมวกจะถูกโหลดผ่านฟังก์ชัน JavaScript -->
+                </div>
+
+                <div class="mt-4 pt-3 border-t-2 border-indigo-950 text-center text-[10px] md:text-xs text-pink-300/80">
+                    * เมื่อแลกซื้อสำเร็จ หมวกอวกาศจะถูกสวมใส่บนหัวตัวละครบนหน้าจอทันที!
+                </div>
+            </div>
+        </div>
+
+        <!-- หน้าจอที่ 4: หน้าสรุปรายงานคะแนน (RESULT SCREEN) -->
+        <div id="result-screen" class="hidden w-full bg-slate-900/90 backdrop-blur-xl border-2 border-yellow-400/40 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col items-center space-y-6 max-w-xl text-center neon-border-purple">
+            <div class="floating-element">
+                <span id="result-emoji" class="text-7xl md:text-8xl block mb-2">🏆</span>
+                <h2 id="result-heading" class="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 neon-text-yellow font-fredoka">สำเร็จการเดินทางอวกาศ!</h2>
+                <p id="result-nickname" class="text-yellow-300 mt-1 font-black text-xl">นักเดินทางตัวน้อย</p>
+            </div>
+
+            <!-- กล่องสรุปคะแนนประเมิน -->
+            <div class="w-full bg-slate-950/90 border-2 border-pink-500/20 p-5 rounded-2xl relative overflow-hidden">
+                <p class="text-indigo-300 text-xs uppercase tracking-wider font-extrabold">จำนวนดวงดาวที่เก็บได้ทั้งหมด</p>
+                <div class="flex items-center justify-center space-x-2 my-2">
+                    <span class="text-3xl">⭐</span>
+                    <span id="result-score" class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-amber-400 font-fredoka neon-text-yellow">8</span>
+                    <span class="text-indigo-400 text-2xl font-bold">/ 10 ดวง</span>
+                </div>
+                
+                <!-- ความคิดเห็นกระตุ้นเชิงจิตวิทยาเด็กเพื่อการพัฒนาทักษะ (Growth Mindset) -->
+                <div id="result-analysis" class="text-xs md:text-sm text-indigo-100/90 mt-3 leading-relaxed bg-indigo-950/30 p-3 rounded-xl border border-purple-500/10 text-left">
+                    เก่งจังเลยคนเก่ง! น้องบวกเลขได้อย่างน่าประทับใจ การฝึกทดเลขในใจบ่อยๆ จะช่วยเสริมสมองให้ว่องไวขึ้นกว่านี้อีกนะ! ลองมาเล่นสนุกกันอีกสักรอบสิ!
+                </div>
+            </div>
+
+            <!-- สถิติทั่วไปของความก้าวหน้า -->
+            <div class="grid grid-cols-2 gap-3 w-full">
+                <div class="bg-indigo-950/50 p-3 rounded-xl border border-purple-500/20">
+                    <span class="text-[10px] text-pink-300 block uppercase font-extrabold">เกียรติยศที่ได้รับ</span>
+                    <span id="honor-title" class="text-xs md:text-sm font-black text-yellow-300">อัจฉริยะวิเคราะห์คณิต</span>
+                </div>
+                <div class="bg-indigo-950/50 p-3 rounded-xl border border-purple-500/20">
+                    <span class="text-[10px] text-pink-300 block uppercase font-extrabold">หมวกที่ได้ครอบครอง</span>
+                    <span id="unlocked-hats-count" class="text-xs md:text-sm font-black text-cyan-300">1 / 5 ใบ</span>
+                </div>
+            </div>
+
+            <!-- ปุ่มทางเลือกสำหรับการดำเนินการสรุปผล -->
+            <div class="w-full flex flex-col sm:flex-row gap-3">
+                <button onclick="restartGame()" class="flex-1 py-4 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 font-black text-lg rounded-2xl shadow-lg btn-bubbly transition-all border-b-6 border-emerald-700">
+                    เล่นใหม่อีกรอบ 🔄
+                </button>
+                <button onclick="openShop()" class="py-4 px-6 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-400 hover:to-purple-400 text-white font-black text-lg rounded-2xl shadow-lg btn-bubbly transition-all border-b-6 border-purple-700">
+                    แต่งตัวตัวละคร 🛍️
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="w-full text-center text-[10px] md:text-xs text-indigo-300/40 z-10 py-4 mt-4">
+        <p>พัฒนาโดยคำนึงถึงทฤษฎีแรงจูงใจในการเรียนรู้และการประเมินผลเชิงบวกของเด็กปฐมวัย - มัธยมศึกษาตอนต้น | เล่นได้ดีเยี่ยมบนอุปกรณ์ทุกชนิด</p>
+    </footer>
+
+    <!-- แทรกชุดคำสั่งทำงานแบบโต้ตอบทั้งหมดลงในสคริปต์เดี่ยว (Single Script) -->
+    <script>
+        let audioCtx = null;
+        let isSoundOn = true;
+
+        // เรียกใช้งาน Web Audio API อย่างปลอดภัยบนการมีปฏิสัมพันธ์ครั้งแรกของผู้เล่น
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // ฟังก์ชันสลับสถานะเปิด-ปิดเสียงประกอบ
+        function toggleSound() {
+            initAudio();
+            isSoundOn = !isSoundOn;
+            const btn = document.getElementById('audio-toggle-btn');
+            if (isSoundOn) {
+                btn.innerText = "🔊";
+                btn.classList.remove('opacity-50');
+                playSynthSound('btn');
+            } else {
+                btn.innerText = "🔇";
+                btn.classList.add('opacity-50');
+            }
+        }
+
+        // เครื่องสังเคราะห์สร้างคลื่นเสียงสำหรับเอฟเฟกต์การเล่นต่างๆ (ไม่มีการโหลดไฟล์นอก)
+        function playSynthSound(type) {
+            if (!isSoundOn) return;
+            initAudio();
+            
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const t = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    // เสียงพุ่งขึ้นระยิบระยับแสนน่ารักเมื่อตอบถูก
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, t); // โน้ต C5
+                    osc.frequency.setValueAtTime(659.25, t + 0.1); // โน้ต E5
+                    osc.frequency.setValueAtTime(783.99, t + 0.2); // โน้ต G5
+                    osc.frequency.setValueAtTime(1046.50, t + 0.3); // โน้ต C6
+                    
+                    gain.gain.setValueAtTime(0, t);
+                    gain.gain.linearRampToValueAtTime(0.2, t + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.6);
+                    
+                    osc.start(t);
+                    osc.stop(t + 0.65);
+                } 
+                else if (type === 'incorrect') {
+                    // เสียงดึ่งต่ำแบบการ์ตูนเมื่อตอบผิด
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, t); // โน้ต A3
+                    osc.frequency.exponentialRampToValueAtTime(110, t + 0.35); // โน้ต A2
+                    
+                    gain.gain.setValueAtTime(0, t);
+                    gain.gain.linearRampToValueAtTime(0.15, t + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
+                    
+                    osc.start(t);
+                    osc.stop(t + 0.45);
+                } 
+                else if (type === 'jump') {
+                    // เสียงกระโดดแบบลูกบอลเด้ง ดุ๊ง ดุ๊ง
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(261.63, t); // โน้ต C4
+                    osc.frequency.exponentialRampToValueAtTime(880, t + 0.25);
+                    
+                    gain.gain.setValueAtTime(0, t);
+                    gain.gain.linearRampToValueAtTime(0.2, t + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+                    
+                    osc.start(t);
+                    osc.stop(t + 0.32);
+                }
+                else if (type === 'coin') {
+                    // เสียงเก็บดาวระยิบระยับแสนสุข
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(987.77, t); // โน้ต B5
+                    osc.frequency.setValueAtTime(1318.51, t + 0.08); // โน้ต E6
+                    
+                    gain.gain.setValueAtTime(0, t);
+                    gain.gain.linearRampToValueAtTime(0.15, t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+                    
+                    osc.start(t);
+                    osc.stop(t + 0.28);
+                }
+                else if (type === 'btn') {
+                    // เสียงป๊อปแป๊ปเวลาสัมผัสปุ่มกด
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, t);
+                    osc.frequency.setValueAtTime(554.37, t + 0.04);
+                    
+                    gain.gain.setValueAtTime(0, t);
+                    gain.gain.linearRampToValueAtTime(0.12, t + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
+                    
+                    osc.start(t);
+                    osc.stop(t + 0.1);
+                }
+                else if (type === 'victory') {
+                    // เพลงฉลองชัยชนะขนาดสั้น คอร์ด Major รื่นเริง
+                    const chords = [523.25, 659.25, 783.99, 1046.50, 1318.51]; 
+                    chords.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, t + idx * 0.08);
+                        g.gain.setValueAtTime(0, t + idx * 0.08);
+                        g.gain.linearRampToValueAtTime(0.1, t + idx * 0.08 + 0.03);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.08 + 0.4);
+                        
+                        o.start(t + idx * 0.08);
+                        o.stop(t + idx * 0.08 + 0.45);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio synthesis warning: ", e);
+            }
+        }
+    </script>
+
+    <script>
+        // โครงสร้างด่านและโจทย์จากง่ายไปสู่ยากตามเป้าหมายการเรียนรู้
+        const questions = [
+            {
+                id: 1,
+                num1: 3,
+                num2: 4,
+                answer: 7,
+                options: [6, 7, 8, 9],
+                tip: "เยี่ยมยอดจ้า! วิธีคิดเลขเร็ว: หากน้องมีดวงดาวอยู่ 4 ดวง แล้วหยิบเพิ่มอีก 3 ดวง ให้นับต่อไปทีละดวง: 5, 6, 7 เลยนะ!"
+            },
+            {
+                id: 2,
+                num1: 5,
+                num2: 8,
+                answer: 13,
+                options: [11, 12, 13, 14],
+                tip: "ว้าว สุดยอด! เทคนิคปัดเลขให้เต็มสิบ: มอง 8 ขาดอีก 2 จะครบ 10 ดึง 2 มาจาก 5 จะทำให้กลายเป็น 10 + 3 รวมเป็น 13 ทันที!"
+            },
+            {
+                id: 3,
+                num1: 12,
+                num2: 6,
+                answer: 18,
+                options: [16, 17, 18, 19],
+                tip: "สุดเก่งไปเลย! คำนวณหลักหน่วยก่อน: เอา 2 บวกกับ 6 ได้ 8 จากนั้นเอามารวมกับหลักสิบ 10 กลายเป็น 18 เลยจ้า!"
+            },
+            {
+                id: 4,
+                num1: 15,
+                num2: 13,
+                answer: 28,
+                options: [25, 27, 28, 38],
+                tip: "เก่งจริงคิดเลขไว! แยกคิดง่ายๆ: รวมกลุ่มสิบเป็น 10 + 10 = 20 และรวมกลุ่มหน่วย 5 + 3 = 8 รวมกันเป็น 28 อย่างว่องไว!"
+            },
+            {
+                id: 5,
+                num1: 24,
+                num2: 18,
+                answer: 42,
+                options: [32, 41, 42, 44],
+                tip: "ฉลาดสุดๆ ไปเลย! เคล็ดลับปัดเศษหลักสิบ: 18 ขาดอีก 2 จะเป็น 20 ดึง 2 มาจาก 24 ทำให้ตั้งโจทย์ใหม่เป็น 22 + 20 = 42 คับผม!"
+            },
+            {
+                id: 6,
+                num1: 35,
+                num2: 27,
+                answer: 62,
+                options: [52, 62, 65, 72],
+                tip: "เยี่ยมจริงแม่นยำ! คิดผลรวมแยกส่วน: หลักสิบเป็น 30 + 20 = 50, หลักหน่วยเป็น 5 + 7 = 12 พอนำ 50 มารวมกับ 12 จะได้ 62 ทันใจ!"
+            },
+            {
+                id: 7,
+                num1: 46,
+                num2: 39,
+                answer: 85,
+                options: [75, 83, 85, 95],
+                tip: "ปรบมือให้คนเก่งหน่อย! เคล็ดลับลัดด้วยเลข 40: มอง 39 เป็น 40 เอา 46 + 40 ได้ 86 จากนั้นหักคืนออก 1 จะได้คำตอบสวยๆ คือ 85!"
+            },
+            {
+                id: 8,
+                num1: 58,
+                num2: 24,
+                answer: 82,
+                options: [72, 82, 84, 92],
+                tip: "เก่งล้ำเลิศมาก! เทคนิคชดเชยเลขกลม: ปัด 58 ขึ้นเป็น 60 โดยแบ่ง 2 มาจาก 24 เหลือเป็น 60 + 22 ผลลัพธ์รวมคือ 82 จ้า!"
+            },
+            {
+                id: 9,
+                num1: 73,
+                num2: 19,
+                answer: 92,
+                options: [82, 91, 92, 93],
+                tip: "ฉลาดหลักแหลมจริงแท้! เคล็ดลับบวกอิง 20: คิดในใจเป็น 73 + 20 ได้ 93 แล้วหักลดออก 1 เพราะเราเพิ่มมาเกิน ได้ผลลัพธ์เป็น 92!"
+            },
+            {
+                id: 10,
+                num1: 89,
+                num2: 15,
+                answer: 104,
+                options: [94, 103, 104, 114],
+                tip: "ว้าว ยอดนักคำนวณขั้นมหาเทพ! 89 ขาดอีก 11 จะเป็น 100 เต็ม ดึง 11 ออกจาก 15 จะเหลือ 4 รวมกันเป็น 104 อย่างน่าทึ่ง!"
+            }
+        ];
+    </script>
+
+    <script>
+        // แคตตาล็อกของหมวกแฟนตาซีแสนน่ารักสำหรับแลกเปลี่ยนสะสม
+        const shopHats = [
+            {
+                id: 'none',
+                name: 'ชุดอวกาศสุดคลาสสิก',
+                price: 0,
+                icon: '👨‍🚀',
+                color: '#38bdf8',
+                description: 'ชุดอวกาศดั้งเดิม สะอาดสะอ้านน่ารัก'
+            },
+            {
+                id: 'hat_crown',
+                name: 'มงกุฎดารารัศมีสีเหลืองทอง',
+                price: 3,
+                icon: '👑',
+                color: '#fbbf24',
+                description: 'ส่งพลังเปล่งประกายสีทองสำหรับราชาอัจฉริยะคิดเลขเร็ว'
+            },
+            {
+                id: 'hat_bunny',
+                name: 'หูกระต่ายสเปซจัมเปอร์สีชมพูฟูๆ',
+                price: 5,
+                icon: '🐰',
+                color: '#f472b6',
+                description: 'สวมหูกระต่ายนุ่มนิ่มช่วยเพิ่มความน่ารักดุ๊กดิ๊ก'
+            },
+            {
+                id: 'hat_cat',
+                name: 'หูแมวเหมียวเรืองแสงอวกาศ',
+                price: 7,
+                icon: '🐱',
+                color: '#a78bfa',
+                description: 'สวมหูแมวคาวาอี้ส่งเสียงเหมียวๆ คอยอ้อนดวงดาวให้เข้ามาหา'
+            },
+            {
+                id: 'hat_shark',
+                name: 'หมวกฉลามงับอวกาศ',
+                price: 9,
+                icon: '🦈',
+                color: '#22d3ee',
+                description: 'งับงับ! หมวกฉลามน้อยอ้าปากงับความไม่มั่นใจให้หมดไป'
+            }
+        ];
+    </script>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let canvasWidth = canvas.clientWidth;
+        let canvasHeight = canvas.clientHeight;
+        
+        // พารามิเตอร์ของระบบฟิสิกส์การกระโดดและการลอยตัว
+        let playerX = 60;
+        let playerY = 100;
+        let playerTargetX = 60;
+        let playerTargetY = 100;
+        let jumpProgress = 0;
+        let isJumping = false;
+        
+        // แพลตฟอร์มเกาะเรขาคณิต
+        let platforms = [];
+        let particles = [];
+        
+        // ตัวแปรจับเวลาสำหรับอนิเมชันของน่ารักๆ (เช่น การหายใจ สัตว์เลี้ยงลอยตัว)
+        let animationTick = 0;
+
+        // อุปกรณ์สวมใส่อยู่ปัจจุบัน
+        let currentEquippedHat = 'none';
+
+        // ปรับขนาดหน้าจอวาดภาพ Canvas ให้ลื่นไหลรองรับหน้าจอมือถือ
+        function resizeCanvas() {
+            canvasWidth = canvas.parentNode.clientWidth;
+            canvasHeight = canvas.parentNode.clientHeight;
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
+            
+            initPlatforms();
+        }
+
+        // กำหนดตำแหน่งเกาะเรขาคณิตสามจุดบนแคนวาส
+        function initPlatforms() {
+            platforms = [];
+            const step = canvasWidth / 3;
+            // ซ้าย (จุดเริ่มต้น), กลาง (จุดยืนปัจจุบัน), ขวา (ด่านถัดไปเป้าหมาย)
+            platforms.push({ x: 50, y: canvasHeight - 45, width: 85, height: 20, color: '#ec4899' });
+            platforms.push({ x: step + 15, y: canvasHeight - 55, width: 85, height: 20, color: '#a78bfa' });
+            platforms.push({ x: step * 2 + 10, y: canvasHeight - 50, width: 85, height: 20, color: '#fbbf24' });
+            
+            if (!isJumping) {
+                playerX = platforms[0].x + platforms[0].width / 2;
+                playerY = platforms[0].y - 30;
+                playerTargetX = playerX;
+                playerTargetY = playerY;
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // ฟังก์ชันสร้างเศษชิ้นส่วนดวงดาวประกายสีหวานๆ เวลาตอบถูกหรือเก็บดาว
+        function createExplosion(x, y, color) {
+            for (let i = 0; i < 18; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 7,
+                    vy: (Math.random() - 0.5) * 7 - 3,
+                    radius: Math.random() * 4 + 2.5,
+                    color: color || '#fcd34d',
+                    alpha: 1,
+                    decay: Math.random() * 0.03 + 0.015
+                });
+            }
+        }
+
+        // ระบบฟิสิกส์สั่งการทำงานอนิเมชันพารามิเตอร์กระโดด
+        function triggerJump(isCorrect) {
+            if (isJumping) return;
+            isJumping = true;
+            jumpProgress = 0;
+            playSynthSound('jump');
+
+            const startX = platforms[0].x + platforms[0].width / 2;
+            const startY = platforms[0].y - 30;
+            
+            let targetPlatform = isCorrect ? platforms[1] : platforms[0];
+            const endX = targetPlatform.x + targetPlatform.width / 2;
+            const endY = targetPlatform.y - 30;
+
+            const animateFrame = () => {
+                jumpProgress += 0.035; // ความเร็วกระโดดนุ่มนวล
+                if (jumpProgress >= 1) {
+                    jumpProgress = 1;
+                    isJumping = false;
+                    
+                    playerX = endX;
+                    playerY = endY;
+                    
+                    if (isCorrect) {
+                        createExplosion(playerX, playerY, '#34d399');
+                        playSynthSound('coin');
+                        
+                        // แอนิเมชันเลื่อนหน้าจอเกาะไปข้างหน้าอย่างไร้รอยต่อ
+                        setTimeout(() => {
+                            platforms.shift();
+                            const step = canvasWidth / 3;
+                            platforms.push({
+                                x: canvasWidth + 20,
+                                y: canvasHeight - (35 + Math.random() * 30),
+                                width: 80 + Math.random() * 15,
+                                height: 20,
+                                color: ['#a78bfa', '#f472b6', '#38bdf8', '#fbbf24'][Math.floor(Math.random() * 4)]
+                            });
+                            
+                            const scrollDuration = 18;
+                            let scrollFrame = 0;
+                            const diffX = step - 20;
+
+                            const doScroll = () => {
+                                scrollFrame++;
+                                const shiftStep = diffX / scrollDuration;
+                                
+                                platforms[0].x -= shiftStep;
+                                platforms[1].x -= shiftStep;
+                                platforms[2].x -= shiftStep;
+                                playerX -= shiftStep;
+
+                                if (scrollFrame < scrollDuration) {
+                                    requestAnimationFrame(doScroll);
+                                } else {
+                                    // จัดแนวพิกัดให้สมมาตร
+                                    platforms[0].x = 50;
+                                    platforms[1].x = step + 15;
+                                    platforms[2].x = step * 2 + 10;
+                                    playerX = platforms[0].x + platforms[0].width / 2;
+                                    playerY = platforms[0].y - 30;
+                                }
+                            };
+                            doScroll();
+                        }, 500);
+                    } else {
+                        createExplosion(playerX, playerY, '#f43f5e');
+                    }
+                } else {
+                    // คำนวณพาราโบลาโค้งแบบการ์ตูนกระโดด
+                    playerX = startX + (endX - startX) * jumpProgress;
+                    const height = isCorrect ? 100 : 45;
+                    const arcY = -Math.sin(jumpProgress * Math.PI) * height;
+                    playerY = (startY + (endY - startY) * jumpProgress) + arcY;
+                    
+                    // ปล่อยฝุ่นประกายดาวน่ารักๆ ตามแนวหลังตัวละคร
+                    if (Math.random() < 0.4) {
+                        particles.push({
+                            x: playerX,
+                            y: playerY + 12,
+                            vx: (Math.random() - 0.5) * 1.5,
+                            vy: Math.random() * 1,
+                            radius: Math.random() * 3 + 1,
+                            color: '#ec4899',
+                            alpha: 0.9,
+                            decay: 0.06
+                        });
+                    }
+                    requestAnimationFrame(animateFrame);
+                }
+            };
+            animateFrame();
+        }
+    </script>
+
+    <script>
+        // วาดภาพรวมฉากหลักลงบน Canvas แบบวนซ้ำ (Rendering Game Loop)
+        function drawScene() {
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            animationTick++;
+
+            // วาดดวงดาวระยิบระยับแบบการ์ตูนในเบื้องหลัง Canvas
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+            for (let i = 0; i < 8; i++) {
+                const starX = (canvasWidth * 0.12 * (i * 1.4 + 1)) % canvasWidth;
+                const starY = (canvasHeight * 0.25 * (i * 0.7 + 0.5)) % canvasHeight;
+                const starSize = Math.abs(Math.sin((animationTick + i * 20) * 0.05)) * 4 + 1.5;
+                
+                // วาดรูปร่างดาวกระจาย
+                ctx.beginPath();
+                ctx.arc(starX, starY, starSize, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // วาด "ดาวเสาร์น้อยยิ้มหวาน 🪐" ตกแต่งขอบบน Canvas
+            ctx.save();
+            const planetX = canvasWidth - 50;
+            const planetY = 35;
+            // ลอยตัวตามธรรมชาติดุ๊กดิ๊ก
+            const planetOffset = Math.sin(animationTick * 0.02) * 4;
+            
+            // วาดวงแหวนรอบดาวเสาร์
+            ctx.strokeStyle = '#f472b6';
+            ctx.lineWidth = 4;
+            ctx.save();
+            ctx.translate(planetX, planetY + planetOffset);
+            ctx.rotate(-Math.PI / 8);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 24, 7, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // ตัวดวงดาวสีเหลืองนวล
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(planetX, planetY + planetOffset, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            // วาดรอยยิ้มแสนน่ารัก (•‿•)
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.8;
+            ctx.lineCap = 'round';
+            // ดวงตา
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(planetX - 4, planetY + planetOffset - 2, 1.5, 0, Math.PI * 2);
+            ctx.arc(planetX + 4, planetY + planetOffset - 2, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+            // ปากยิ้ม
+            ctx.beginPath();
+            ctx.arc(planetX, planetY + planetOffset, 4, 0, Math.PI);
+            ctx.stroke();
+            ctx.restore();
+
+            // วาดกลุ่มเมฆพาสเทลลอยอยู่ก้น Canvas
+            ctx.fillStyle = 'rgba(236, 72, 153, 0.08)';
+            ctx.beginPath();
+            ctx.arc(20, canvasHeight, 40, 0, Math.PI * 2);
+            ctx.arc(50, canvasHeight, 50, 0, Math.PI * 2);
+            ctx.arc(90, canvasHeight, 35, 0, Math.PI * 2);
+            ctx.fill();
+
+            // วาดเกาะแพลตฟอร์มดวงดาวเรขาคณิตสามจุด
+            platforms.forEach((platform, index) => {
+                ctx.save();
+                
+                // แสงเรืองรองใต้เกาะ
+                ctx.shadowColor = platform.color;
+                ctx.shadowBlur = 15;
+                ctx.fillStyle = platform.color;
+                
+                // รูปทรงมนน่ารัก (เหมือนคุกกี้สเปซ)
+                ctx.beginPath();
+                ctx.roundRect(platform.x, platform.y, platform.width, platform.height, 10);
+                ctx.fill();
+                
+                // เส้นขอบสว่างลอยตัว
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(platform.x, platform.y, platform.width, platform.height, 10);
+                ctx.stroke();
+
+                // ตกแต่งรายละเอียดหน้าเกาะ
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.beginPath();
+                ctx.arc(platform.x + 18, platform.y + 10, 4, 0, Math.PI*2);
+                ctx.arc(platform.x + platform.width - 22, platform.y + 10, 3, 0, Math.PI*2);
+                ctx.fill();
+                
+                ctx.restore();
+            });
+
+            // ปรับปรุงอัปเดตและวาดอนิเมชันชิ้นส่วนระเบิดดาวกระจาย
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 6;
+                    ctx.beginPath();
+                    // วาดดาว 4 แฉก หรือวงกลมกระจาย
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+    </script>
+
+    <script>
+            // วาด "น้องสไลม์คู่หูอวกาศเยลลี่ 👾" ลอยตัวข้างหลังนักบินอวกาศ
+            ctx.save();
+            const slimeFloat = Math.sin(animationTick * 0.07) * 4.5;
+            // วางสัตว์เลี้ยงห่างจากตัวผู้เล่นเล็กน้อย (ถัดไปทางซ้าย 24 พิกเซล)
+            const slimeX = playerX - 22;
+            const slimeY = playerY + slimeFloat - 2;
+
+            // ตัวเยลลี่สีม่วงชมพูใสเรืองแสง
+            ctx.fillStyle = '#f472b6';
+            ctx.shadowColor = '#f472b6';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            // ตัวโค้งกลมและหางสไลม์ย้อย
+            ctx.arc(slimeX, slimeY, 8, Math.PI, 0, false);
+            ctx.quadraticCurveTo(slimeX + 8, slimeY + 8, slimeX + 4, slimeY + 8);
+            ctx.quadraticCurveTo(slimeX, slimeY + 6, slimeX - 4, slimeY + 8);
+            ctx.quadraticCurveTo(slimeX - 8, slimeY + 8, slimeX - 8, slimeY);
+            ctx.fill();
+
+            // วาดดวงตาการ์ตูนตูดปลาคิ้วท์ๆ
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(slimeX - 2, slimeY - 1, 1.2, 0, Math.PI * 2);
+            ctx.arc(slimeX + 2, slimeY - 1, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // บลัชออนแก้มชมพูระเรื่อ
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath();
+            ctx.arc(slimeX - 4, slimeY + 1.5, 1.5, 0, Math.PI*2);
+            ctx.arc(slimeX + 4, slimeY + 1.5, 1.5, 0, Math.PI*2);
+            ctx.fill();
+            ctx.restore();
+
+
+            // วาด "ตัวละครนักบินอวกาศน้อยแสนคิวท์ 👨‍🚀"
+            ctx.save();
+            ctx.shadowColor = '#c084fc';
+            ctx.shadowBlur = 10;
+            
+            // ขยับตัวลอยหายใจเบาๆ เด้งตามจังหวะหากจอดนิ่ง
+            const idleOffset = isJumping ? 0 : Math.sin(animationTick * 0.05) * 2;
+            const charY = playerY + idleOffset;
+
+            // วาดชุดอวกาศสีขาวมนกลม
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(playerX, charY - 9, 15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // วาดชุดตัวท่อนล่างสีชมพู/ม่วง
+            ctx.fillStyle = '#6366f1';
+            ctx.beginPath();
+            ctx.roundRect(playerX - 11, charY - 1, 22, 16, 7);
+            ctx.fill();
+
+            // หน้ากากกระจกนิรภัยสีน้ำเงินคอสมิกสะท้อนแสง
+            ctx.fillStyle = '#1e1b4b';
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(playerX - 9, charY - 14, 18, 12, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // ดวงตาเม็ดกลมๆ ตานมโต
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.ellipse(playerX - 3, charY - 10, 2, 3, 0, 0, Math.PI * 2);
+            ctx.ellipse(playerX + 3, charY - 10, 2, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // เส้นสะท้อนประกายวิ้งค์บนหน้ากาก
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(playerX - 4, charY - 12, 2.5, 1.2, Math.PI / 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // เป้พกถังออกซิเจนสีชมพูสะพายข้างหลัง
+            ctx.fillStyle = '#ec4899';
+            ctx.beginPath();
+            ctx.roundRect(playerX - 15, charY + 2, 4, 10, 2);
+            ctx.fill();
+
+            // วาด "หมวกแฟนตาซีที่เลือกสวมใส่อยู่" ไดนามิกทับลงไป
+            if (currentEquippedHat !== 'none') {
+                const hatObj = shopHats.find(h => h.id === currentEquippedHat);
+                if (hatObj) {
+                    ctx.font = '26px serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    // วางต่ำแหน่งสวมครอบเก๋ๆ ด้านบนหมวกเหล็ก
+                    ctx.fillText(hatObj.icon, playerX, charY - 26);
+                }
+            }
+            
+            ctx.restore();
+
+            requestAnimationFrame(drawScene);
+        }
+
+        // เรียกเปิดใช้งานรอบการทำงาน Canvas และปรับสัดส่วนเมื่อโหลดสมบูรณ์
+        window.onload = function() {
+            resizeCanvas();
+            drawScene();
+        }
+    </script>
+
+    <script>
+        let nickname = "";
+        let currentQuestionIndex = 0;
+        let starScore = 0;
+        let isQuestionActive = false;
+        
+        // ชุดสินค้าหมวกที่ผ่านการซื้อสะสมแล้ว
+        let unlockedHats = ['none'];
+
+        // คอร์สทำงานเริ่มเข้าสู่สตรีมเกมหลัก
+        function startGame() {
+            const input = document.getElementById('nickname-input');
+            const warning = document.getElementById('name-warning');
+            nickname = input.value.trim();
+
+            if (!nickname) {
+                // หากยังไม่ใส่ชื่อ ให้สั่นกรอบหน้าต่างเตือนแบบน่ารัก
+                warning.classList.remove('hidden');
+                input.classList.add('border-rose-500', 'animate-bounce');
+                setTimeout(() => {
+                    input.classList.remove('border-rose-500', 'animate-bounce');
+                }, 1000);
+                return;
+            }
+
+            warning.classList.add('hidden');
+            playSynthSound('btn');
+
+            // ซ่อนหน้าจอเริ่มเกม และเปิดการแสดงหน้าเล่นเกมหลัก
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('quick-shop-btn').classList.remove('hidden');
+            
+            // แนบชื่อเล่นเข้าสู่ตารางหน้าจอ
+            document.getElementById('player-display-name').innerText = `คุณ ${nickname} 🧑‍🚀`;
+            
+            // รีเซ็ตสถานะและตัวแปรตั้งต้นการทดสอบ
+            currentQuestionIndex = 0;
+            starScore = 0;
+            unlockedHats = ['none'];
+            currentEquippedHat = 'none';
+            
+            updateScoreBoardDisplay();
+            initPlatforms();
+            loadQuestion(currentQuestionIndex);
+        }
+    </script>
+
+    <script>
+        // โหลดเนื้อหาข้อคำถามปัจจุบัน และใส่ข้อมูลลงในปุ่มชอยส์
+        function loadQuestion(index) {
+            if (index >= questions.length) {
+                finishGame();
+                return;
+            }
+
+            isQuestionActive = true;
+            document.getElementById('next-question-btn').classList.add('hidden');
+            
+            const q = questions[index];
+            
+            // นำเสนอความก้าวหน้า
+            document.getElementById('current-question-num').innerText = q.id;
+            document.getElementById('game-progress').style.width = `${(q.id / questions.length) * 100}%`;
+            
+            // แสดงสมการบนกล่องคำถาม
+            document.getElementById('question-text').innerText = `${q.num1} + ${q.num2} = ?`;
+            
+            // สร้างปุ่มชอยส์คำตอบทั้ง 4 ตัวเลือก
+            const optionsBox = document.getElementById('options-container');
+            optionsBox.innerHTML = '';
+            
+            // สร้างแบบสลับลำดับตัวเลือกเพื่อเพิ่มความสนุก
+            q.options.forEach(opt => {
+                const button = document.createElement('button');
+                button.className = "py-4 bg-indigo-950/70 hover:bg-indigo-900 border-2 border-purple-500/30 hover:border-pink-400 text-white hover:text-yellow-200 font-extrabold text-2xl md:text-3xl rounded-2xl transition-all btn-bubbly border-b-6 border-indigo-950 flex items-center justify-center shadow-lg neon-border-purple";
+                button.innerText = opt;
+                button.onclick = () => submitAnswer(opt, button);
+                optionsBox.appendChild(button);
+            });
+
+            // อธิบายข้อมูลการคำนวณตั้งต้นบนแผงป้อนกลับข้อมูล
+            document.getElementById('feedback-icon').innerText = "👾";
+            document.getElementById('feedback-title').innerText = "มาช่วยพวกเราบวกเลขกันนะ";
+            document.getElementById('feedback-title').className = "text-md font-bold text-pink-300";
+            document.getElementById('feedback-content').innerText = `สวัสดีจ้าคุณ ${nickname}! ลองมองที่หน้ากระดานโจทย์สิ แล้วคิดคำตอบในใจเพื่อช่วยพวกเราข้ามดวงดาวสำเร็จกันนะ!`;
+        }
+    </script>
+
+    <script>
+        // ฟังก์ชันประมวลผลการตอบสนอง
+        function submitAnswer(selectedValue, targetButton) {
+            if (!isQuestionActive) return;
+            isQuestionActive = false;
+
+            const q = questions[currentQuestionIndex];
+            const isCorrect = (selectedValue === q.answer);
+            
+            // เปลี่ยนโทนสีปุ่มเพื่อเฉลยคำตอบให้ชัดเจน
+            const optionsButtons = document.querySelectorAll('#options-container button');
+            optionsButtons.forEach(btn => {
+                const val = parseInt(btn.innerText);
+                if (val === q.answer) {
+                    btn.className = "py-4 bg-emerald-400 text-slate-950 font-black text-2xl md:text-3xl rounded-2xl transition-all btn-bubbly border-b-6 border-emerald-700 flex items-center justify-center shadow-[0_0_15px_rgba(52,211,153,0.6)]";
+                } else if (val === selectedValue) {
+                    btn.className = "py-4 bg-rose-500 text-white font-extrabold text-2xl md:text-3xl rounded-2xl transition-all btn-bubbly border-b-6 border-rose-800 flex items-center justify-center opacity-90";
+                } else {
+                    btn.className = "py-4 bg-indigo-950 text-indigo-700 font-extrabold text-2xl md:text-3xl rounded-2xl transition-all flex items-center justify-center opacity-40 cursor-not-allowed border border-indigo-900";
+                }
+            });
+
+            const starCorrectInd = document.getElementById('correct-star-indicator');
+            const starIncorrectInd = document.getElementById('incorrect-star-indicator');
+
+            if (isCorrect) {
+                starScore++;
+                playSynthSound('correct');
+                
+                // สั่งการแอนิเมชันกระโดดสำเร็จ
+                triggerJump(true);
+
+                // แจ้งแผ่นป๊อปอัพสีเขียว
+                starCorrectInd.classList.remove('hidden');
+                setTimeout(() => starCorrectInd.classList.add('hidden'), 1600);
+
+                // แจ้งข้อมูลตอบรับทางบวก
+                document.getElementById('feedback-icon').innerText = "⭐🎉";
+                document.getElementById('feedback-title').innerText = "คำตอบถูกต้องสุดว้าว!";
+                document.getElementById('feedback-title').className = "text-xl font-black text-emerald-400 neon-text-yellow";
+            } else {
+                playSynthSound('incorrect');
+                
+                // สั่งแอนิเมชันกระโดดพลาด/สั่นสะเทือน
+                triggerJump(false);
+                
+                // ดาวลดลงหากตอบผิด (ไม่ลดลงกว่า 0 ดวง)
+                if (starScore > 0) {
+                    starScore--;
+                }
+
+                // ป้ายหล่นเสียหายสีแดงเตือนสติ
+                starIncorrectInd.classList.remove('hidden');
+                setTimeout(() => starIncorrectInd.classList.add('hidden'), 1600);
+
+                document.getElementById('feedback-icon').innerText = "☄️😢";
+                document.getElementById('feedback-title').innerText = "เกือบถูกต้องแล้วนะคนเก่ง!";
+                document.getElementById('feedback-title').className = "text-xl font-bold text-rose-400";
+            }
+
+            // ถ่ายทอดความรู้คณิตศาสตร์ (Pedagogical Explanation Tip)
+            document.getElementById('feedback-content').innerText = q.tip;
+            updateScoreBoardDisplay();
+
+            // ปลุกปุ่มเดินทางสู่ด่านต่อไป
+            document.getElementById('next-question-btn').classList.remove('hidden');
+        }
+
+        // นำด่านถัดไปขึ้นมาทดสอบ
+        function goToNextQuestion() {
+            playSynthSound('btn');
+            currentQuestionIndex++;
+            loadQuestion(currentQuestionIndex);
+        }
+
+        // อัปเดตตารางคะแนนทั่วหน้าจอ
+        function updateScoreBoardDisplay() {
+            document.getElementById('star-count').innerText = starScore;
+            document.getElementById('shop-stars').innerText = starScore;
+        }
+
+        // จบด่านภารกิจคำนวณทั้งหมด
+        function finishGame() {
+            playSynthSound('victory');
+            
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('quick-shop-btn').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            document.getElementById('result-nickname').innerText = `นักบินน้อย คุณ ${nickname} 🌟`;
+            document.getElementById('result-score').innerText = starScore;
+
+            // วิเคราะห์คะแนนมอบข้อความชมเชยและระดับชื่อเสียงที่เหมาะสม
+            let message = "";
+            let emoji = "🎖️";
+            let rank = "";
+
+            if (starScore === 10) {
+                emoji = "👑🌌";
+                rank = "องค์จักรพรรดิแห่งสัญกรณ์อวกาศ";
+                message = "ยอดเยี่ยมมหัศจรรย์สุดขั้วโลกจ้า! น้องตอบถูกหมดจดครบรวดเดียวทั้ง 10 ข้อ ทักษะคณิตศาสตร์ของน้องว่องไวเหมือนพลังสมองกลอัจฉริยะล้ำค่าที่สุด!";
+            } else if (starScore >= 8) {
+                emoji = "💖🌟";
+                rank = "อัศวินพิทักษ์ดวงดาวเรขาคณิต";
+                message = "เก่งมากเลยคนดี! เกือบสมบูรณ์แบบร้อยเปอร์เซ็นต์ น้องมีสายตาและการจำลองคิดเลขเร็วที่ดีเลิศ ฝึกฝนสม่ำเสมอเป็นประจำเพื่อคว้าที่หนึ่งดวงดาวกันนะ!";
+            } else if (starScore >= 5) {
+                emoji = "🚀🌈";
+                rank = "นักสำรวจเลขคณิตอวกาศก้าวหน้า";
+                message = "ยอดเยี่ยมจ้า! น้องทำคะแนนผ่านเกณฑ์ของสมาพันธ์อวกาศได้อย่างสบายๆ ลองเล่นใหม่อีกสักรอบเพื่อทบทวนทักษะเลขในใจ และดึงคะแนนให้พุ่งเป็นสิบดวงกันนะครับ!";
+            } else {
+                emoji = "👾🍭";
+                rank = "ผู้เริ่มต้นฝึกบินคณิตศาสตร์มินิ";
+                message = "น้องทำดีที่สุดและมีความพยายามที่ยอดเยี่ยมมากครับ! คณิตศาสตร์คือกุญแจสู่จักรวาล แนะนำให้ลองสังเกตเทคนิคการปัดเลขที่แผงแนะนำ แล้วลองเล่นใหม่อีกครั้งเพื่อเก่งยิ่งขึ้นจ้า!";
+            }
+
+            document.getElementById('result-emoji').innerText = emoji;
+            document.getElementById('result-heading').innerText = "สำเร็จการคำนวณอวกาศ!";
+            document.getElementById('honor-title').innerText = rank;
+            document.getElementById('result-analysis').innerText = message;
+            
+            // แสดงจำนวนหมวกแฟนตาซีที่มีอยู่ทั้งหมด
+            document.getElementById('unlocked-hats-count').innerText = `${unlockedHats.length} / ${shopHats.length} ใบ`;
+        }
+
+        // ล้างระบบเริ่มต้นทดสอบใหม่อีกครั้ง
+        function restartGame() {
+            playSynthSound('btn');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+
+    <script>
+        // เปิดหน้าต่างร้านค้ารวมหมวก
+        function openShop() {
+            playSynthSound('btn');
+            renderShopItems();
+            document.getElementById('shop-overlay').classList.remove('hidden');
+        }
+
+        // ปิดหน้าต่างร้านค้ากลับสู่เกมหลัก
+        function closeShop() {
+            playSynthSound('btn');
+            document.getElementById('shop-overlay').classList.add('hidden');
+        }
+
+        // วาดและสร้างหน้าบัตรแสดงรายละเอียดสินค้าหมวกแฟนตาซีอย่างน่ารัก
+        function renderShopItems() {
+            const listContainer = document.getElementById('shop-items-list');
+            listContainer.innerHTML = '';
+
+            shopHats.forEach(hat => {
+                const isOwned = unlockedHats.includes(hat.id);
+                const isActive = (currentEquippedHat === hat.id);
+                const canAfford = (starScore >= hat.price);
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "p-3 bg-slate-950/80 border-2 rounded-2xl flex items-center justify-between gap-3 transition-all duration-200 " + 
+                                    (isActive ? "border-pink-500 shadow-[0_0_12px_rgba(236,72,153,0.35)] bg-slate-950" : "border-indigo-950 hover:border-pink-500/25");
+
+                let actionBtnHTML = '';
+                if (isOwned) {
+                    if (isActive) {
+                        actionBtnHTML = `<button class="px-4 py-2.5 bg-emerald-500/20 text-emerald-300 font-extrabold text-xs rounded-xl border border-emerald-500/40 cursor-default">สวมใส่แล้ว 👤</button>`;
+                    } else {
+                        actionBtnHTML = `<button onclick="equipHat('${hat.id}')" class="px-4 py-2.5 bg-gradient-to-r from-pink-500 to-purple-500 text-white font-black text-xs rounded-xl transition-all btn-bubbly border-b-4 border-purple-700 shadow-md">สวมใส่หมวก</button>`;
+                    }
+                } else {
+                    if (canAfford) {
+                        actionBtnHTML = `<button onclick="buyHat('${hat.id}', ${hat.price})" class="px-4 py-2.5 bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-black text-xs rounded-xl transition-all btn-bubbly border-b-4 border-amber-700 shadow-md flex items-center gap-1">ซื้อ ${hat.price} ⭐</button>`;
+                    } else {
+                        actionBtnHTML = `<button class="px-4 py-2.5 bg-slate-800 text-slate-500 font-bold text-xs rounded-xl cursor-not-allowed border border-slate-700 flex items-center gap-1" title="ดวงดาวของน้องไม่พอจ้า">ขาดอีก ${hat.price - starScore} ⭐</button>`;
+                    }
+                }
+
+                itemDiv.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="text-3xl bg-indigo-950 w-12 h-12 rounded-2xl flex items-center justify-center border border-pink-500/10 shadow-inner">${hat.icon}</div>
+                        <div class="text-left">
+                            <h4 class="font-extrabold text-xs md:text-sm text-pink-200">${hat.name}</h4>
+                            <p class="text-[10px] md:text-xs text-indigo-300/90 leading-tight mt-0.5">${hat.description}</p>
+                        </div>
+                    </div>
+                    <div>
+                        ${actionBtnHTML}
+                    </div>
+                `;
+                listContainer.appendChild(itemDiv);
+            });
+        }
+
+        // ระบบสั่งซื้อปลดล็อกหมวกแฟนตาซี
+        function buyHat(hatId, price) {
+            if (starScore >= price) {
+                starScore -= price;
+                unlockedHats.push(hatId);
+                currentEquippedHat = hatId;
+                
+                playSynthSound('victory');
+                createExplosion(canvasWidth/2, canvasHeight/2, '#fbbf24');
+                
+                updateScoreBoardDisplay();
+                renderShopItems();
+            }
+        }
+
+        // ระบบสลับเปลี่ยนหมวกสวมใส่ตัวละคร
+        function equipHat(hatId) {
+            if (unlockedHats.includes(hatId)) {
+                currentEquippedHat = hatId;
+                playSynthSound('btn');
+                renderShopItems();
+            }
+        }
+    </script>
+</body>
+</html>
